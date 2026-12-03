@@ -1,0 +1,94 @@
+{% extends 'nav_footer.html' %}
+
+{% block title %}
+Panel de usuario - Gestión de Calificaciones
+{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto space-y-8">
+
+    <div>
+        <h1 class="text-3xl font-bold">
+            Bienvenido, {{ nombre }}
+        </h1>
+        <p class="text-base-content/70 mt-1">
+            Gestión de calificaciones
+        </p>
+    </div>
+
+    <!-- FORMULARIO PARA AGREGAR CALIFICACIÓN -->
+    <div class="card bg-base-100 shadow-md">
+        <div class="card-body">
+            <h2 class="card-title text-xl mb-2">Registrar calificación</h2>
+            <form action="{{ url_for('guardar_calificacion') }}" method="POST" class="grid grid-cols-1 md:grid-cols-5 gap-4 items-end">
+                <div class="form-control">
+                    <label class="label"><span class="label-text font-medium">Alumno</span></label>
+                    <input type="text" name="txtAlumno" placeholder="Nombre del alumno" class="input input-bordered w-full" required>
+                </div>
+
+                <div class="form-control">
+                    <label class="label"><span class="label-text font-medium">Matrícula</span></label>
+                    <input type="text" name="txtMatricula" placeholder="Matrícula" class="input input-bordered w-full" required>
+                </div>
+
+                <div class="form-control">
+                    <label class="label"><span class="label-text font-medium">Materia</span></label>
+                    <input type="text" name="txtMateria" placeholder="Nombre de la materia" class="input input-bordered w-full" required>
+                </div>
+
+                <div class="form-control">
+                    <label class="label"><span class="label-text font-medium">Calificación</span></label>
+                    <input type="number" name="txtCalificacion" placeholder="0.0 - 10.0" min="0" max="10" step="0.1" class="input input-bordered w-full" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-full">Guardar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- TABLA DE CALIFICACIONES -->
+    <div class="card bg-base-100 shadow-md">
+        <div class="card-body">
+            <h2 class="card-title text-xl mb-2">Lista de calificaciones</h2>
+            <div class="overflow-x-auto">
+                <table class="table table-zebra w-full">
+                    <thead>
+                        <tr>
+                            <th>Id</th>
+                            <th>Alumno</th>
+                            <th>Matrícula</th>
+                            <th>Materia</th>
+                            <th>Calificación</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cal in listCalificaciones %}
+                        <tr>
+                            <td>{{ cal[0] }}</td>
+                            <td>{{ cal[1] }}</td>
+                            <td>{{ cal[2] }}</td>
+                            <td>{{ cal[3] }}</td>
+                            <td>{{ cal[4] }}</td>
+                            <td>
+                                <div class="flex items-center gap-2">
+                                    <a href="{{ url_for('editar_calificacion', id=cal[0]) }}" class="btn btn-warning btn-sm">Editar</a>
+                                    <a href="{{ url_for('eliminar_calificacion', id=cal[0]) }}" class="btn btn-error btn-sm">Eliminar</a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center text-base-content/60">
+                                No hay calificaciones registradas
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Aplicación Web{% endblock %}</title>
+
+    <!-- DAISYUI Y TAILWIND CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@5"
+          rel="stylesheet"
+          type="text/css" />
+
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+</head>
+
+<body class="min-h-screen flex flex-col bg-base-200">
+
+    <!-- ====================================== -->
+    <!-- NAVBAR -->
+    <!-- ====================================== -->
+
+    <div class="navbar bg-base-100 shadow-md px-4">
+
+        <!-- MENU IZQUIERDO -->
+        <div class="navbar-start">
+
+            <div class="dropdown dropdown-start">
+
+                <!-- BOTON DE TRES LINEAS -->
+                <div tabindex="0"
+                     role="button"
+                     class="btn btn-ghost btn-circle"
+                     aria-label="Abrir menú">
+
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                         width="25" height="25"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round"
+                         stroke-linejoin="round">
+
+                        <line x1="4" y1="6" x2="20" y2="6"/>
+                        <line x1="4" y1="12" x2="20" y2="12"/>
+                        <line x1="4" y1="18" x2="20" y2="18"/>
+
+                    </svg>
+
+                </div>
+
+                <!-- MENU DESPLEGABLE -->
+                <ul tabindex="0"
+                    class="dropdown-content menu bg-base-100
+                           rounded-box z-20 w-56 p-3
+                           shadow-xl border mt-3">
+
+                    <li class="menu-title">
+                        Navegación
+                    </li>
+
+                    {% if session.get('rol') == 'Administrador' %}
+
+                        <li>
+                            <a href="{{ url_for('admin') }}">
+                                Panel de administrador
+                            </a>
+                        </li>
+
+                    {% else %}
+
+                        <li>
+                            <a href="{{ url_for('usuario') }}">
+                                Panel de usuario
+                            </a>
+                        </li>
+
+                    {% endif %}
+
+                </ul>
+
+            </div>
+
+        </div>
+
+
+        <!-- TITULO CENTRAL -->
+        <div class="navbar-center">
+
+            <span class="text-lg font-semibold">
+                Aplicación Web
+            </span>
+
+        </div>
+
+
+        <!-- PERFIL DERECHO -->
+        <div class="navbar-end">
+
+            <div class="dropdown dropdown-end">
+
+                <!-- CIRCULO CON INICIAL -->
+                <div tabindex="0"
+                     role="button"
+                     class="btn btn-ghost btn-circle avatar">
+
+                    <div class="w-10 rounded-full bg-blue-600
+                                text-white flex items-center
+                                justify-center text-lg font-bold">
+
+                        {{ (session.get('nombre') or 'U')[0]|upper }}
+
+                    </div>
+
+                </div>
+
+
+                <!-- MENU DEL PERFIL -->
+                <div tabindex="0"
+                     class="dropdown-content z-30 mt-3 w-72
+                            rounded-xl bg-base-100 shadow-xl
+                            border p-4">
+
+                    <!-- INFORMACION DEL PERFIL -->
+                    <div class="flex flex-col items-center
+                                text-center bg-base-200
+                                rounded-xl p-5">
+
+                        <!-- AVATAR -->
+                        <div class="w-16 h-16 rounded-full
+                                    bg-blue-600 text-white
+                                    flex items-center justify-center
+                                    text-2xl font-bold mb-3">
+
+                            {{ (session.get('nombre') or 'U')[0]|upper }}
+
+                        </div>
+
+                        <!-- NOMBRE Y PRIMER APELLIDO -->
+                        <h3 class="font-bold text-lg">
+
+                            {{ session.get('nombre', '') }}
+                            {{ session.get('apellido_p', '') }}
+
+                        </h3>
+
+                        <!-- IDENTIFICACION DEL ROL -->
+                        {% if session.get('rol') == 'Administrador' %}
+
+                            <div class="badge badge-primary mt-2">
+                                Administrador
+                            </div>
+
+                        {% else %}
+
+                            <div class="badge badge-info text-white mt-2">
+                                Usuario X
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- OPCIONES DEL PERFIL -->
+                    <ul class="menu menu-sm mt-3 p-1">
+
+                        <li class="menu-title">
+                            Mi cuenta
+                        </li>
+
+                        <li>
+
+                            {% if session.get('rol') == 'Administrador' %}
+
+                                <a href="{{ url_for('admin') }}">
+                                    Mi perfil
+                                </a>
+
+                            {% else %}
+
+                                <a href="{{ url_for('usuario') }}">
+                                    Mi perfil
+                                </a>
+
+                            {% endif %}
+
+                        </li>
+
+                        <li>
+                            <a href="{{ url_for('logout') }}"
+                               class="text-error">
+
+                                Cerrar sesión
+
+                            </a>
+                        </li>
+
+                    </ul>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ====================================== -->
+    <!-- CONTENIDO DE LOS PANELES -->
+    <!-- ====================================== -->
+
+    <main class="flex-grow p-6 md:p-10">
+
+        <!-- MENSAJES DEL SISTEMA -->
+        {% with mensajes = get_flashed_messages(with_categories=true) %}
+
+            {% if mensajes %}
+
+                {% for categoria, mensaje in mensajes %}
+
+                    <div class="alert mb-4
+                        {% if categoria == 'success' %}
+                            alert-success
+                        {% else %}
+                            alert-error
+                        {% endif %}">
+
+                        <span>{{ mensaje }}</span>
+
+                    </div>
+
+                {% endfor %}
+
+            {% endif %}
+
+        {% endwith %}
+
+        <!-- CONTENIDO DE LA PLANTILLA -->
+        {% block content %}
+        {% endblock %}
+
+    </main>
+
+
+    <!-- ====================================== -->
+    <!-- FOOTER ORIGINAL -->
+    <!-- ====================================== -->
+
+    <footer class="footer footer-center bg-neutral
+                   text-neutral-content p-5">
+
+        <aside>
+
+            <p>
+                AW_TIID222 | Aplicaciones Web
+            </p>
+
+            <p>
+                ©️ 2026 Todos los derechos reservados.
+            </p>
+
+        </aside>
+
+    </footer>
+
+</body>
+</html>

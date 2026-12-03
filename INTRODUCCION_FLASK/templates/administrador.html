@@ -1,0 +1,226 @@
+<!-- HEREDAR LA PLANTILLA -->
+{% extends 'nav_footer.html' %}
+
+{% block title %}
+Panel de administrador
+{% endblock %}
+
+<!-- CONTENIDO DE LA PLANTILLA -->
+{% block content %}
+
+<div class="p-10">
+
+    <!-- MENSAJES DE JINJA2 -->
+    {% with mensajes = get_flashed_messages() %}
+        {% if mensajes %}
+            {% for mensaje in mensajes %}
+
+                <div role="alert" class="alert alert-success mb-4">
+
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                         class="h-6 w-6 shrink-0 stroke-current"
+                         fill="none"
+                         viewBox="0 0 24 24">
+
+                        <path stroke-linecap="round"
+                              stroke-linejoin="round"
+                              stroke-width="2"
+                              d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+
+                    </svg>
+
+                    {{ mensaje }}
+
+                </div>
+
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+
+    <!-- BIENVENIDA DEL ADMINISTRADOR -->
+    <div class="mb-6">
+
+        <h1 class="text-3xl font-bold">
+            Bienvenido, {{ nombre }}
+        </h1>
+
+        <p class="text-base-content/70 mt-2">
+            Has iniciado sesión correctamente con una cuenta
+            de administrador.
+        </p>
+
+    </div>
+
+
+    <!-- MODAL DE REGISTRAR USUARIO -->
+    <dialog id="my_modal_1" class="modal">
+
+        <div class="modal-box">
+
+            <h3 class="font-bold text-lg mb-4">
+                Registrar nuevo usuario
+            </h3>
+
+            <form action="/registro" method="POST">
+
+                <div class="grid grid-cols-2 gap-4">
+
+                    <!-- NOMBRE -->
+                    <input type="text"
+                           name="nombre"
+                           placeholder="Nombre"
+                           class="input input-warning w-full"
+                           required>
+
+                    <!-- APELLIDO PATERNO -->
+                    <input type="text"
+                           name="apellido_p"
+                           placeholder="Apellido paterno"
+                           class="input input-warning w-full"
+                           required>
+
+                    <!-- APELLIDO MATERNO -->
+                    <input type="text"
+                           name="apellido_m"
+                           placeholder="Apellido materno"
+                           class="input input-warning w-full"
+                           required>
+
+                    <!-- CORREO -->
+                    <input type="email"
+                           name="correo"
+                           placeholder="Correo"
+                           class="input input-warning w-full"
+                           required>
+
+                    <!-- CONTRASEÑA -->
+                    <input type="password"
+                           name="password"
+                           placeholder="Contraseña"
+                           class="input input-warning w-full col-span-2"
+                           required>
+
+                    <!-- TIPO DE USUARIO -->
+                    <select name="id_rol"
+                            id="id_rol"
+                            class="select select-warning w-full col-span-2"
+                            required>
+
+                        <option value="2">Usuario X</option>
+                        <option value="1">Administrador</option>
+
+                    </select>
+
+                </div>
+
+                <!-- BOTONES DEL MODAL -->
+                <div class="modal-action">
+
+                    <button type="submit" class="btn btn-primary">
+                        Registrarme
+                    </button>
+
+                    <button type="button"
+                            class="btn"
+                            onclick="my_modal_1.close()">
+                        Cerrar
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </dialog>
+
+
+    <!-- TABLA DE USUARIOS -->
+    <div class="flex w-full flex-col lg:flex-row">
+
+        <h2 class="text-xl font-bold mb-4 grid h-8 grow place-items-center">
+            Usuarios registrados
+        </h2>
+
+        <button class="btn text-xl font-bold mb-4 grid h-8 grow place-items-center"
+                onclick="my_modal_1.showModal()">
+
+            Registrar usuario
+
+        </button>
+
+    </div>
+
+
+    <!-- CONTENEDOR DE LA TABLA -->
+    <div class="overflow-x-auto">
+
+        <table class="table table-zebra">
+
+            <!-- ENCABEZADOS -->
+            <thead>
+
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Apellido Paterno</th>
+                    <th>Apellido Materno</th>
+                    <th>Correo</th>
+                    <th>Acciones</th>
+                </tr>
+
+            </thead>
+
+
+            <!-- CUERPO DE LA TABLA -->
+            <tbody>
+
+                {% for usuario in listUsers %}
+
+                <tr>
+
+                    <td>{{ usuario[0] }}</td>
+
+                    <td>{{ usuario[1] }}</td>
+
+                    <td>{{ usuario[2] }}</td>
+
+                    <td>{{ usuario[3] }}</td>
+
+                    <td>{{ usuario[4] }}</td>
+
+                    <td>
+                        <div class="flex items-center gap-2">
+                            <span class="btn btn-warning btn-sm">Editar</span>
+                            <form action="{{ url_for('eliminar', id=usuario[0]) }}"
+                                  method="POST"
+                                  onsubmit="return confirm('¿Seguro que deseas eliminar a {{ usuario[1] }}?');">
+                                <button type="submit" class="btn btn-error btn-sm">Eliminar</button>
+                            </form>
+                        </div>
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+
+                    <td colspan="6" class="text-center">
+                        No hay usuarios registrados
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}
